@@ -24,6 +24,12 @@ uv run ty check
 
 The `validate` skill runs the first three checks only, so run `uv run ty check` yourself.
 
+Comparison tests live in `tests/test_comparisons.py`; run them with:
+
+```bash
+uv run pytest tests/test_comparisons.py
+```
+
 ## Regression tests
 
 Add a regression test whenever you fix a bug that the existing suite did not catch. The test should fail on the old behavior and pin the specific outcome, including exact error text and line numbers when the bug was in diagnostics.
