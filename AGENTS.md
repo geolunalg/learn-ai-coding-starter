@@ -2,42 +2,36 @@
 
 Sloperator is a tree-walking interpreter for SlopLang (`.slop`), written in Python 3.13 and managed with `uv`. There are no runtime dependencies; pytest, ruff, and ty are dev dependencies.
 
-## Commands
+## Layout
 
-Run from the repo root. Use `uv run` so the pinned Python 3.13 environment is used.
+- `sloperator.py`: thin command-line entrypoint.
+- `sloperator/runner.py`: wires the pipeline together (`lexer` -> `parser` -> `evaluator`) and exposes `run_source`, the usual helper in tests.
+- `sloperator/lexer/scanner.py`: produces tokens. `sloperator/parser/parser.py`: builds the AST. `sloperator/evaluator/interpreter.py`: executes it.
+- `examples/`: sample programs. `tests/`: pytest suite.
+- `playground/`: web server and editor page (`uv run playground/server.py [port]`, default 8080).
+- `docs/spec.md`: the language reference.
 
-- Run a program: `uv run sloperator.py path/to/program.slop`
-- Lex/parse only: `uv run sloperator.py --check path/to/program.slop`
-  - `--check` ignores runtime errors; exit codes are `0` success, `1` SlopLang error, `2` usage/file error.
-- Single test: `uv run pytest tests/test_evaluator.py::test_name -q`
-- Full validation, in order:
+## Validation
 
-  ```bash
-  uv run pytest
-  uv run ruff format --check
-  uv run ruff check
-  uv run ty check
-  ```
+Run from the repo root so `uv run` uses the pinned Python 3.13 environment. Run all four, in this order:
 
-  The `validate` skill runs the first three checks only; `README.md` also specifies `uv run ty check`.
+```bash
+uv run pytest
+uv run ruff format --check
+uv run ruff check
+uv run ty check
+```
 
-## Architecture
+The `validate` skill runs the first three checks only, so run `uv run ty check` yourself.
 
-- `sloperator.py` is a thin CLI.
-- `sloperator/runner.py` wires the pipeline together (`lexer` -> `parser` -> `evaluator`) and exposes `run_source`, the usual helper in tests.
-- `sloperator/lexer/scanner.py` produces tokens, `sloperator/parser/parser.py` builds the AST, and `sloperator/evaluator/interpreter.py` executes it.
-- `docs/spec.md` is the language reference. Keep it in sync with behavior changes.
-- Playground: `uv run playground/server.py [port]` (default 8080). It shells out to `sloperator.py` with a 5-second timeout and appends results to `logs/runs.log`.
+## Regression tests
 
-## SlopLang gotchas
+Add a regression test whenever you fix a bug that the existing suite did not catch. The test should fail on the old behavior and pin the specific outcome, including exact error text and line numbers when the bug was in diagnostics.
 
-- Statements end with `✨`; comments start with `—`; strings use `“` and `”`. Straight quotes, `;`, and `//` are lexical errors.
-- Conditions must be booleans (`✅`/`❌`); there is no truthiness. `loadbearing` is immutable. There is no `break`, `continue`, or `for`.
-- Preserve emoji and curly quotes when editing `.slop` files or error-message assertions. UTF-8 only.
-- Current divergence: `ralph` runs its body once before checking the condition, while `docs/spec.md` says it checks first. No test covers a `ralph ❌` first iteration.
+- Put parser/lexer regressions in `tests/test_lexer_regression.py` or alongside the relevant `test_*.py`; keep the bug's context in a short docstring.
+- Evaluator regressions usually call `run_source(...)` and assert on `stdout`/`stderr`; CLI regressions use `subprocess` with `sys.executable`.
+- Do not add deliberately broken programs to `examples/`: `tests/test_examples.py` runs every example and requires exit `0`, non-empty stdout, and empty stderr.
 
-## Tests
+## Language behavior
 
-- `tests/test_examples.py` automatically runs every `examples/*.slop`; each example must exit `0`, print something, and write nothing to stderr. Do not add deliberately broken examples there.
-- Evaluator tests typically call `run_source(...)` and assert on `stdout`/`stderr`; CLI tests use `subprocess` with `sys.executable`.
-- pytest is configured with `testpaths = ["tests"]` and `pythonpath = ["."]`, so run it from the repo root.
+See [`docs/spec.md`](docs/spec.md) for syntax, values, variables, control flow, and error behavior. Keep it in sync when behavior changes. Preserve emoji and curly quotes in `.slop` files and error-message assertions; the language is UTF-8 only.
