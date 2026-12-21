@@ -24,6 +24,12 @@ uv run ty check
 
 The `validate` skill runs the first three checks only, so run `uv run ty check` yourself.
 
+After any code changes, run the `ruff` formatter:
+
+```bash
+uv run ruff format
+```
+
 Comparison tests live in `tests/test_comparisons.py`; run them with:
 
 ```bash
