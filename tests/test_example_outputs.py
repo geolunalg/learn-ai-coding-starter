@@ -11,6 +11,7 @@ EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 EXPECTED_OUTPUTS = {
     "countdown": "3\n2\n1\nliftoff\n",
     "equality": "✅\n❌\n❌\n",
+    "short-circuit": "❌\n✅\n",
 }
 
 
