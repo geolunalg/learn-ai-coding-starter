@@ -98,6 +98,16 @@ hallucinate(doubled)✨"""
     assert result.stderr == "SlopLang runtime error at line 8: undefined variable 'doubled'\n"
 
 
+def test_identifiers_with_digits_work_as_variables_functions_and_parameters():
+    source = """slop score2 = 40✨
+score2 = score2 + 2✨
+clanker add2(value1) {
+    ship value1 + 2✨
+}
+hallucinate(score2, add2(score2))✨"""
+    assert run(source) == "42 44\n"
+
+
 def test_parameters_are_local_and_mutable():
     source = """slop n = 1✨
 clanker bump(n) {

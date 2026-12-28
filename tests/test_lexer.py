@@ -58,6 +58,23 @@ def test_hallucinate_is_an_identifier_not_a_keyword():
     assert tokenize("hallucinate")[0].type is TokenType.IDENTIFIER
 
 
+def test_identifier_may_contain_digits_after_the_first_character():
+    tokens = tokenize("score2 max_1 a0b")
+    assert [(t.type, t.lexeme) for t in tokens[:-1]] == [
+        (TokenType.IDENTIFIER, "score2"),
+        (TokenType.IDENTIFIER, "max_1"),
+        (TokenType.IDENTIFIER, "a0b"),
+    ]
+
+
+def test_identifier_cannot_start_with_a_digit():
+    tokens = tokenize("2score")
+    assert [(t.type, t.literal) for t in tokens[:-1]] == [
+        (TokenType.NUMBER, 2),
+        (TokenType.IDENTIFIER, None),
+    ]
+
+
 def test_string_may_contain_em_dash_and_opening_quote():
     assert tokenize("“x — “y”")[0].literal == "x — “y"
 
