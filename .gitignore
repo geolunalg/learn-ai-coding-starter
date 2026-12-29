@@ -5,6 +5,7 @@ __pycache__/
 .out
 node_modules/
 logs/
+.playwright-mcp/
 
 .vscode
 .devcontainer
